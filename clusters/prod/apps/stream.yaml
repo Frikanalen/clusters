@@ -7,7 +7,7 @@ spec:
   project: default
   source:
     repoURL: "https://github.com/Frikanalen/live-stream-packager.git"
-    targetRevision: "v0.4.2"
+    targetRevision: "v0.5.0"
     path: "."
     helm:
       values: |
@@ -26,6 +26,15 @@ spec:
               cpu: '12'
             requests:
               cpu: '6'
+        # A week of what the stream carried, at 360p, for staff's Sendelogg
+        # page (django-api airlog app). On file01's archive/airlog dataset
+        # (infra roles/air_log_storage), which Django reads too.
+        airlog:
+          enabled: true
+          storage:
+            nfs:
+              server: file01
+              path: /archive/airlog
 
   destination:
     server: https://kubernetes.default.svc
