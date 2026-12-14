@@ -1,0 +1,43 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: teletext
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: "https://github.com/Frikanalen/teletext.git"
+    # The chart's image tags default to v<chart version>.
+    targetRevision: "v0.7.0"
+    path: "chart"
+    helm:
+      values: |
+        # Publisher tokens: kv/prod/teletext/ttxd-tokens, keys pages and subtitles.
+        tokens:
+          externalSecret:
+            key: prod/teletext/ttxd-tokens
+        # ttx-inject on sdi-test1 still reads staging's ttxd for the on-air
+        # teletext, so prod's link stays inside the cluster for now.
+        link:
+          service:
+            type: ClusterIP
+        # The web teletext viewer's read-only feed, frikanalen.tv/teletext/feed.
+        public:
+          enabled: true
+          ingress:
+            enabled: true
+            hostname: frikanalen.tv
+        persistence:
+          storageClass: ceph-rbd
+        # The studio page generator (page 100, 200 schedule, 300 info).
+        pages:
+          enabled: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: teletext
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
